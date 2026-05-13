@@ -1,13 +1,13 @@
-const SECRET_KEYS = /token|secret|password|authorization|cookie|key|certificate/i;
+const SECRET_PATTERN = /(authorization|token|secret|password|passwd|cookie|key|clientsecret)/i;
 
 export function redact(value) {
   if (Array.isArray(value)) return value.map((item) => redact(item));
   if (!value || typeof value !== "object") return value;
-  const output = {};
+  const out = {};
   for (const [key, item] of Object.entries(value)) {
-    output[key] = SECRET_KEYS.test(key) ? "[redacted]" : redact(item);
+    out[key] = SECRET_PATTERN.test(key) ? "[REDACTED]" : redact(item);
   }
-  return output;
+  return out;
 }
 
 export function hostOnly(url) {

@@ -1,38 +1,12 @@
 # Upstream Reuse Notes
 
-## `babamba2/abap-mcp-adt-powerup`
+This project originally reused ideas from an SAP ADT MCP/developer assistant scaffold. The current implementation keeps only the pieces needed for a secure business query agent:
 
-Reusable ideas:
+- HTTP MCP transport.
+- XSUAA/OAuth protection.
+- Destination Service resolution.
+- Connectivity Service proxy support.
+- Safe backend smoke testing.
+- Tool registry pattern.
 
-- Main server as MCP protocol adapter.
-- HTTP transport for team deployment.
-- Handler registration pattern.
-- Auth boundary around XSUAA/JWT/token refresh.
-- Connection boundary around SAP ADT HTTP requests.
-- Exposition/allowlist idea to avoid exposing every tool.
-
-Adapted here:
-
-- A minimal built-in Node HTTP server replaces the full upstream runtime for the MVP scaffold.
-- BTP bindings come from `VCAP_SERVICES`, not local service-key files.
-- Destination means SAP BTP Destination Service, not a local auth-broker filename.
-- Tool surface is read-only and intentionally tiny.
-
-## `babamba2/superclaude-for-sap`
-
-Reusable ideas:
-
-- SAP-specialized roles.
-- SAP safety posture.
-- Dev/QA/Prod caution.
-- Module-aware consulting model.
-- Workflow thinking for analysis, planning, review, testing, and documentation.
-
-Not ported:
-
-- Claude Code slash commands.
-- Claude plugin metadata.
-- PreToolUse hooks.
-- HUD/status line.
-- Local profile wizard.
-- Broad ABAP object creation workflows.
+The broad ABAP developer surface has been removed from public exposure. Table reads are now routed through bounded, generated, read-only requests based on validated structured input.

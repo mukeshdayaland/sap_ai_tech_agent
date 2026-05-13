@@ -1,24 +1,17 @@
-# Codex Connector
+# Codex Connector Notes
 
-Use `sap-agent` as an HTTP MCP server with OAuth dynamic client registration.
+Use this repository as a Codex-facing MCP server for SAP business data lookup.
 
-```json
-{
-  "name": "sap-agent",
-  "transport": "http",
-  "url": "https://sap-agent.cfapps.sa30.hana.ondemand.com/mcp",
-  "auth": {
-    "type": "oauth",
-    "protectedResourceMetadata": "https://sap-agent.cfapps.sa30.hana.ondemand.com/.well-known/oauth-protected-resource/mcp"
-  }
-}
-```
+The connector should call only the exposed business-safe tools:
 
-OAuth discovery endpoints:
+- `Ping`
+- `GetServerInfo`
+- `ResolveDestination`
+- `ConnectivityCheck`
+- `GetSession`
+- `ListBusinessTables`
+- `DescribeTable`
+- `ReadTableRows`
+- `QueryBusinessData`
 
-- Protected resource: `https://sap-agent.cfapps.sa30.hana.ondemand.com/.well-known/oauth-protected-resource/mcp`
-- Authorization server: `https://sap-agent.cfapps.sa30.hana.ondemand.com/.well-known/oauth-authorization-server/oauth`
-- DCR: `https://sap-agent.cfapps.sa30.hana.ondemand.com/oauth/register`
-- MCP: `https://sap-agent.cfapps.sa30.hana.ondemand.com/mcp`
-
-The server accepts OAuth bearer tokens and does not use `AUTH_REQUIRED_PROFILE`.
+Do not ask the server for ABAP source edits, raw SQL, object activation, lock handling, or transport lifecycle operations. Those capabilities are intentionally outside the business query agent.

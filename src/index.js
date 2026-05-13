@@ -11,6 +11,7 @@ server.listen(config.port, config.host, () => {
     host: config.host,
     port: config.port,
     mode: config.mode,
+    agentMode: config.agentMode,
     toolCount: config.allowedTools.length,
   });
 });

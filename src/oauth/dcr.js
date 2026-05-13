@@ -56,13 +56,13 @@ export function registerClient(body, config) {
   clientRegistrations.set(clientId, {
     clientId,
     redirectUris,
-    clientName: body?.client_name || "SAP Agent MCP Client",
+    clientName: body?.client_name || "SAP Business Query Agent MCP Client",
     createdAt: new Date().toISOString(),
   });
   return {
     client_id: clientId,
     client_id_issued_at: Math.floor(Date.now() / 1000),
-    client_name: body?.client_name || "SAP Agent MCP Client",
+    client_name: body?.client_name || "SAP Business Query Agent MCP Client",
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     redirect_uris: redirectUris,

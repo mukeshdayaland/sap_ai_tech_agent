@@ -1,55 +1,86 @@
-# Codex SAP BTP MCP Architecture
+# SAP Business Query Agent Architecture
 
-This workspace implements a Codex-native SAP assistant scaffold. It reuses the useful architectural ideas from `abap-mcp-adt-powerup` while avoiding a wholesale port of `sc4sap`.
+This repository implements a focused MCP server for read-only SAP business transaction queries. The old broad SAP ADT/developer surface has been removed from public exposure.
 
 ## Target Shape
 
 ```text
-Codex
-  -> Codex SAP skill/instructions
-    -> stripped SAP MCP server
-      -> SAP BTP Cloud Foundry
-        -> XSUAA + Destination Service + Connectivity Service
-          -> SAP ABAP system via ADT
+Codex or MCP client
+  -> SAP Business Query Agent
+    -> SAP BTP Cloud Foundry
+      -> XSUAA + Destination Service + Connectivity Service
+        -> SAP backend through safe read-only requests
 ```
 
-## Reused Concepts
+## Kept From The Original Scaffold
 
-- HTTP MCP-style transport.
-- Handler registry and explicit tool exposure.
-- SAP ADT request layer.
-- JWT/XSUAA-oriented auth.
-- Destination-oriented SAP connection resolution.
-- Read-only deployment posture.
+- HTTP JSON-RPC MCP transport.
+- XSUAA-protected `/mcp` endpoint.
+- OAuth protected resource and dynamic client registration routes.
+- Destination Service resolution.
+- Connectivity Service proxy support for OnPremise destinations.
+- JSON logging with secret redaction.
+- VCAP-based Cloud Foundry configuration.
 
-## Deliberately Not Ported
+## Removed From Public Tool Exposure
 
-- Claude Code slash commands.
-- Claude Code plugin marketplace metadata.
-- Claude hooks and status line.
-- Local `~/.sc4sap` profile management.
-- Broad CRUD, SQL/table extraction, runtime diagnostics, and RFC utility installation.
+- ABAP source read/edit tool aliases.
+- Raw ADT request tool.
+- Lock and unlock object tools.
+- Syntax/checkrun tools.
+- Activation tools.
+- Source update tools.
+- Any developer/full exposure mode.
 
-## MVP Tools
+## Business Tool Surface
 
 - `Ping`
 - `GetServerInfo`
 - `ResolveDestination`
 - `ConnectivityCheck`
 - `GetSession`
-- `ReadObjectMetadata` as an optional safe metadata probe
+- `ListBusinessTables`
+- `DescribeTable`
+- `ReadTableRows`
+- `QueryBusinessData`
 
-The allowlist is controlled with `ALLOWED_TOOLS`. The default remains read-only.
+## Table Read Flow
 
-## Runtime Modes
+1. Validate the requested table against `ALLOWED_TABLES`.
+2. Validate column names and simple filters.
+3. Enforce `DEFAULT_TABLE_ROWS` and `MAX_TABLE_ROWS`.
+4. Generate an internal read-only SQL statement.
+5. Execute the request through the configured SAP destination.
+6. Return rows when parseable, plus safe request metadata.
 
-- `local`: local development. Set `LOCAL_AUTH_DISABLED=true` for unauthenticated test calls.
-- `cf`: Cloud Foundry mode. Requires `xsuaa`, `destination`, and `connectivity` bindings in `VCAP_SERVICES`.
+The caller never supplies raw SQL. Joins are not supported in this version.
+
+## Business Object Mapping
+
+The first implementation maps one business object to one primary SAP table:
+
+- `sales_order` -> `VBAK`
+- `purchase_order` -> `EKKO`
+- `material` -> `MARA`
+- `customer` -> `KNA1`
+- `vendor` -> `LFA1`
+- `accounting_document` -> `BKPF`
+- `material_document` -> `MKPF`
+
+Item-table expansion is structured for later enhancement:
+
+- `sales_order` -> `VBAP`
+- `purchase_order` -> `EKPO`
+- `material` -> `MARC`
+- `accounting_document` -> `BSEG`
+- `material_document` -> `MSEG`
 
 ## Security Posture
 
-- XSUAA protects the MCP endpoint unless explicitly disabled for local development.
-- Tool list is deny-by-default through an allowlist.
-- No mutation tools are present.
-- Logs are JSON and redact token/secret/password/key-like fields.
-- Destination responses are summarized without secrets.
+- Read-only runtime posture.
+- Allowlisted table access.
+- Hard row caps.
+- No raw SQL input.
+- No SAP mutations.
+- No secrets in tool responses.
+- Destination summaries expose host/auth/proxy/client only.

@@ -1,43 +1,30 @@
 {
   "xsappname": "sap-ai-agent-sap-agent",
   "tenant-mode": "dedicated",
-  "description": "SAP Agent MCP authorization",
+  "description": "SAP Business Query Agent authorization",
   "scopes": [
     {
       "name": "$XSAPPNAME.viewer",
-      "description": "Read-only access to SAP Agent MCP tools"
-    },
-    {
-      "name": "$XSAPPNAME.developer",
-      "description": "Developer access capped by SAP Agent server safety flags"
+      "description": "Read-only access to SAP Business Query Agent tools"
     },
     {
       "name": "$XSAPPNAME.admin",
-      "description": "Administrator access capped by SAP Agent server safety flags"
+      "description": "Administrator access capped by read-only business query policy"
     }
   ],
   "role-templates": [
     {
-      "name": "SAPAgentUser",
-      "description": "SAP Agent viewer",
+      "name": "SAPBusinessQueryUser",
+      "description": "SAP Business Query Agent user",
       "scope-references": [
         "$XSAPPNAME.viewer"
       ]
     },
     {
-      "name": "SAPAgentDeveloper",
-      "description": "SAP Agent developer",
+      "name": "SAPBusinessQueryAdmin",
+      "description": "SAP Business Query Agent administrator",
       "scope-references": [
         "$XSAPPNAME.viewer",
-        "$XSAPPNAME.developer"
-      ]
-    },
-    {
-      "name": "SAPAgentAdmin",
-      "description": "SAP Agent administrator",
-      "scope-references": [
-        "$XSAPPNAME.viewer",
-        "$XSAPPNAME.developer",
         "$XSAPPNAME.admin"
       ]
     }

@@ -29,7 +29,7 @@ export function normalizeDestination(name, config) {
     authentication: config.Authentication || config.authentication || "NoAuthentication",
     proxyType: config.ProxyType || config.proxyType || "Internet",
     sapClient: config["sap-client"] || config.sapClient || config.SAP_CLIENT || "",
-    cloudConnectorLocationId: config["CloudConnectorLocationId"] || config["cloudConnectorLocationId"] || "",
+    cloudConnectorLocationId: config.CloudConnectorLocationId || config.cloudConnectorLocationId || "",
     user: config.User || config.user || "",
     password: config.Password || config.password || "",
     tokenServiceURL: config.tokenServiceURL || config.TokenServiceURL || "",

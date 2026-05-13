@@ -23,12 +23,8 @@ export async function requestJson(url, options = {}) {
 }
 
 export async function requestText(url, options = {}) {
-  if (options.proxy && new URL(url).protocol === "https:") {
-    return requestHttpsViaProxy(url, options);
-  }
-  if (options.proxy && new URL(url).protocol === "http:") {
-    return requestHttpViaProxy(url, options);
-  }
+  if (options.proxy && new URL(url).protocol === "https:") return requestHttpsViaProxy(url, options);
+  if (options.proxy && new URL(url).protocol === "http:") return requestHttpViaProxy(url, options);
   const client = new URL(url).protocol === "https:" ? https : http;
   return new Promise((resolve, reject) => {
     const request = client.request(url, {
@@ -41,13 +37,7 @@ export async function requestText(url, options = {}) {
       response.on("data", (chunk) => {
         body += chunk;
       });
-      response.on("end", () => {
-        resolve({
-          status: response.statusCode,
-          headers: response.headers,
-          body,
-        });
-      });
+      response.on("end", () => resolve({ status: response.statusCode, headers: response.headers, body }));
     });
     request.on("timeout", () => request.destroy(new Error("Request timed out")));
     request.on("error", reject);
@@ -60,12 +50,8 @@ async function requestHttpViaProxy(targetUrl, options) {
   const target = new URL(targetUrl);
   const proxy = options.proxy;
   return new Promise((resolve, reject) => {
-    const headers = {
-      ...options.headers,
-      host: target.host,
-    };
+    const headers = { ...options.headers, host: target.host };
     if (proxy.authorization) headers["proxy-authorization"] = proxy.authorization;
-
     const request = http.request({
       host: proxy.host,
       port: proxy.port,
@@ -79,11 +65,7 @@ async function requestHttpViaProxy(targetUrl, options) {
       response.on("data", (part) => {
         body += part;
       });
-      response.on("end", () => resolve({
-        status: response.statusCode,
-        headers: response.headers,
-        body,
-      }));
+      response.on("end", () => resolve({ status: response.statusCode, headers: response.headers, body }));
     });
     request.on("timeout", () => request.destroy(new Error("Request timed out")));
     request.on("error", reject);
@@ -129,11 +111,7 @@ async function requestHttpsViaProxy(targetUrl, options) {
         responseMessage.on("data", (part) => {
           body += part;
         });
-        responseMessage.on("end", () => resolve({
-          status: responseMessage.statusCode,
-          headers: responseMessage.headers,
-          body,
-        }));
+        responseMessage.on("end", () => resolve({ status: responseMessage.statusCode, headers: responseMessage.headers, body }));
       });
       request.on("error", reject);
       request.on("timeout", () => request.destroy(new Error("Request timed out")));

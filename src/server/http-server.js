@@ -9,12 +9,12 @@ export function createServer({ config, logger }) {
     const pathname = new URL(request.url, "http://localhost").pathname;
     try {
       if (request.method === "GET" && pathname === "/health") {
-        return sendJson(response, 200, { ok: true, mode: config.mode, requestId });
+        return sendJson(response, 200, { ok: true, mode: config.mode, agentMode: config.agentMode, requestId });
       }
       if (request.method === "GET" && pathname === "/") {
         return sendJson(response, 200, {
-          name: "SAP Agent",
-          server: "sap-agent",
+          name: "SAP Business Query Agent",
+          server: "sap-business-query-agent",
           status: "ok",
           mcpEndpoint: config.mcpEndpoint,
           authMode: config.authMode,
@@ -25,7 +25,7 @@ export function createServer({ config, logger }) {
       }
       if (request.method === "GET" && pathname === config.mcpEndpoint) {
         return sendJson(response, 200, {
-          name: "SAP Agent MCP",
+          name: "SAP Business Query Agent MCP",
           endpoint: config.mcpEndpoint,
           transport: "http-json-rpc-2.0",
           methods: ["initialize", "notifications/initialized", "tools/list", "tools/call", "resources/list", "prompts/list"],
@@ -118,7 +118,7 @@ async function handleJsonRpc(payload, config) {
     case "initialize":
       return {
         protocolVersion: "2024-11-05",
-        serverInfo: { name: "codex-sap-btp-mcp", version: "0.1.0" },
+        serverInfo: { name: "sap-business-query-agent", version: "0.2.0" },
         capabilities: { tools: {} },
       };
     case "notifications/initialized":
