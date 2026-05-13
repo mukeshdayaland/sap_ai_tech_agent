@@ -1,0 +1,27 @@
+---
+applications:
+  - name: sap-agent
+    memory: 256M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    command: npm start
+    health-check-type: http
+    health-check-http-endpoint: /health
+    env:
+      NODE_ENV: production
+      BTP_RUNTIME_MODE: cf
+      PUBLIC_BASE_URL: https://sap-agent.cfapps.sa30.hana.ondemand.com
+      MCP_ENDPOINT: /mcp
+      MCP_AUTH_MODE: oauth
+      OAUTH_ISSUER_PATH: /oauth
+      OAUTH_ALLOW_DYNAMIC_CLIENTS: true
+      OAUTH_DEFAULT_SCOPES: openid
+      XSUAA_REQUIRED: true
+      DEFAULT_SAP_DESTINATION: MCP_ODATA_DEV
+      SAP_TOOL_EXPOSURE: full
+      REQUIRED_SCOPES: ""
+    services:
+      - sap-agent-xsuaa
+      - sap-agent-destination
+      - sap-agent-connectivity

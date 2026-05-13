@@ -1,0 +1,50 @@
+{
+  "xsappname": "sap-ai-agent-sap-agent",
+  "tenant-mode": "dedicated",
+  "description": "SAP Agent MCP authorization",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.viewer",
+      "description": "Read-only access to SAP Agent MCP tools"
+    },
+    {
+      "name": "$XSAPPNAME.developer",
+      "description": "Developer access capped by SAP Agent server safety flags"
+    },
+    {
+      "name": "$XSAPPNAME.admin",
+      "description": "Administrator access capped by SAP Agent server safety flags"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "SAPAgentUser",
+      "description": "SAP Agent viewer",
+      "scope-references": [
+        "$XSAPPNAME.viewer"
+      ]
+    },
+    {
+      "name": "SAPAgentDeveloper",
+      "description": "SAP Agent developer",
+      "scope-references": [
+        "$XSAPPNAME.viewer",
+        "$XSAPPNAME.developer"
+      ]
+    },
+    {
+      "name": "SAPAgentAdmin",
+      "description": "SAP Agent administrator",
+      "scope-references": [
+        "$XSAPPNAME.viewer",
+        "$XSAPPNAME.developer",
+        "$XSAPPNAME.admin"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.cfapps.*.hana.ondemand.com/**"
+    ]
+  }
+}
