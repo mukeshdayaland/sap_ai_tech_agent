@@ -12,6 +12,8 @@ const BUSINESS_TOOLS = [
   "DescribeTable",
   "ReadTableRows",
   "QueryBusinessData",
+  "GetAnalyticsCapabilities",
+  "AnalyzeBusinessData",
 ];
 
 test("listAllowedTools only exposes business tools", () => {

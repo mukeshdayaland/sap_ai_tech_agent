@@ -11,6 +11,8 @@ const BUSINESS_TOOLS = [
   "DescribeTable",
   "ReadTableRows",
   "QueryBusinessData",
+  "GetAnalyticsCapabilities",
+  "AnalyzeBusinessData",
 ];
 
 export function loadRuntimeConfig(env = process.env) {

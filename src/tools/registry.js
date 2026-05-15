@@ -4,6 +4,7 @@ import { getSession } from "../sap/adt.js";
 import { readTableRows, normalizeTableReadArgs } from "../sap/table-reader.js";
 import { describeKnownTable, listCatalogTables } from "../business/table-catalog.js";
 import { mapBusinessQuery } from "../business/query-mapper.js";
+import { ANALYTICS_CAPABILITIES, analyzeBusinessData } from "../business/analytics.js";
 import { hostOnly } from "../util/redact.js";
 
 const BUSINESS_TOOL_NAMES = [
@@ -16,6 +17,8 @@ const BUSINESS_TOOL_NAMES = [
   "DescribeTable",
   "ReadTableRows",
   "QueryBusinessData",
+  "GetAnalyticsCapabilities",
+  "AnalyzeBusinessData",
 ];
 
 export const TOOL_DEFINITIONS = [
@@ -114,6 +117,42 @@ export const TOOL_DEFINITIONS = [
       required: ["businessObject"],
     },
   },
+  {
+    name: "GetAnalyticsCapabilities",
+    description: "Describe safe analytics behaviors: parsing, grouping, aggregation, joins, and safeguards.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "AnalyzeBusinessData",
+    description: "Run a safe generated read-only analytics query with validated joins, filters, groupBy, and aggregates.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        destinationName: { type: "string" },
+        baseTable: { type: "string" },
+        joins: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              type: { type: "string", enum: ["inner", "left"] },
+              table: { type: "string" },
+              left: { type: "object" },
+              right: { type: "object" },
+              leftField: { type: "string" },
+              rightField: { type: "string" },
+            },
+          },
+        },
+        filters: { type: "array" },
+        groupBy: { type: "array" },
+        measures: { type: "array" },
+        orderBy: { type: "array" },
+        limit: { type: "number" },
+      },
+      required: ["baseTable"],
+    },
+  },
 ];
 
 export function listAllowedTools(configOrList) {
@@ -199,6 +238,12 @@ export async function callTool({ name, args = {}, config }) {
           config,
         }),
       };
+    }
+    case "GetAnalyticsCapabilities":
+      return ANALYTICS_CAPABILITIES;
+    case "AnalyzeBusinessData": {
+      const destination = await resolveDestinationByArgs(args, config);
+      return analyzeBusinessData({ destination, bindings: config.bindings, args, config });
     }
     default:
       throw Object.assign(new Error(`Unknown tool: ${name}`), { status: 404 });
