@@ -27,6 +27,7 @@ export const BUSINESS_TABLE_CATALOG = {
   BKPF: { module: "FI", description: "Accounting document header", keyFields: ["BUKRS", "BELNR", "GJAHR"], commonFields: ["BUKRS", "BELNR", "GJAHR", "BLART", "BLDAT", "BUDAT", "USNAM", "WAERS"] },
   BSEG: { module: "FI", description: "Accounting document segment", keyFields: ["BUKRS", "BELNR", "GJAHR", "BUZEI"], commonFields: ["BUKRS", "BELNR", "GJAHR", "BUZEI", "HKONT", "KUNNR", "LIFNR", "DMBTR", "WRBTR"] },
   ACDOCA: { module: "FI", description: "Universal journal entry line items", keyFields: ["RCLNT", "RLDNR", "RBUKRS", "GJAHR", "BELNR", "DOCLN"], commonFields: ["RBUKRS", "GJAHR", "BELNR", "DOCLN", "RACCT", "KUNNR", "LIFNR", "HSL", "WSL"] },
+  AUFK: { module: "CO/PM/PP", description: "Order master data", keyFields: ["AUFNR"], commonFields: ["AUFNR", "AUART", "AUTYP", "ERDAT", "KTEXT", "BUKRS", "WERKS"] },
   BSIS: { module: "FI", description: "G/L account open items", keyFields: ["BUKRS", "HKONT", "BELNR", "GJAHR", "BUZEI"], commonFields: ["BUKRS", "HKONT", "BELNR", "GJAHR", "DMBTR"] },
   BSIK: { module: "FI", description: "Vendor open items", keyFields: ["BUKRS", "LIFNR", "BELNR", "GJAHR", "BUZEI"], commonFields: ["BUKRS", "LIFNR", "BELNR", "GJAHR", "DMBTR"] },
   BSID: { module: "FI", description: "Customer open items", keyFields: ["BUKRS", "KUNNR", "BELNR", "GJAHR", "BUZEI"], commonFields: ["BUKRS", "KUNNR", "BELNR", "GJAHR", "DMBTR"] },

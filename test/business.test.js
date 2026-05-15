@@ -5,7 +5,7 @@ import { mapBusinessQuery } from "../src/business/query-mapper.js";
 import { normalizeTableReadArgs, buildSafeSelect, parseRows } from "../src/sap/table-reader.js";
 
 const config = {
-  allowedTables: ["VBAK", "VBAP", "KNA1", "EKKO", "BKPF"],
+  allowedTables: ["VBAK", "VBAP", "KNA1", "EKKO", "BKPF", "AUFK"],
   defaultTableRows: 100,
   maxTableRows: 500,
 };
@@ -20,6 +20,7 @@ test("describeKnownTable returns friendly metadata for core business tables", ()
   const table = describeKnownTable("VBAK");
   assert.equal(table.description, "Sales document header");
   assert.deepEqual(table.keyFields, ["VBELN"]);
+  assert.equal(describeKnownTable("AUFK").description, "Order master data");
 });
 
 test("table read normalization enforces allowlist", () => {

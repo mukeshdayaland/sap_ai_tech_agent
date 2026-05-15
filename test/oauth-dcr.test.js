@@ -15,6 +15,7 @@ test("OAuth protected resource metadata points to MCP endpoint", () => {
 
 test("OAuth authorization server metadata exposes DCR and PKCE fields", () => {
   const metadata = authorizationServerMetadata(mockRequest(), mockConfig());
+  assert.equal(metadata.issuer, "https://xsuaa.example");
   assert.equal(metadata.registration_endpoint, "https://sap-agent.example/oauth/register");
   assert.deepEqual(metadata.code_challenge_methods_supported, ["S256", "plain"]);
   assert.deepEqual(metadata.token_endpoint_auth_methods_supported, ["none"]);

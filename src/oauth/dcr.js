@@ -12,6 +12,10 @@ export function baseUrl(request, config) {
 }
 
 export function issuer(request, config) {
+  return advertisedIssuer(config);
+}
+
+export function proxyIssuer(request, config) {
   return `${baseUrl(request, config)}${config.oauthIssuerPath}`;
 }
 
@@ -22,7 +26,7 @@ export function resource(request, config) {
 export function protectedResourceMetadata(request, config) {
   return {
     resource: resource(request, config),
-    authorization_servers: [issuer(request, config)],
+    authorization_servers: [proxyIssuer(request, config)],
     scopes_supported: config.oauthDefaultScopes,
     bearer_methods_supported: ["header"],
     resource_documentation: `${baseUrl(request, config)}/`,
@@ -31,9 +35,9 @@ export function protectedResourceMetadata(request, config) {
 
 export function authorizationServerMetadata(request, config) {
   const xsuaa = xsuaaEndpoints(config);
-  const currentIssuer = issuer(request, config);
+  const currentIssuer = proxyIssuer(request, config);
   return {
-    issuer: currentIssuer,
+    issuer: advertisedIssuer(config),
     authorization_endpoint: `${currentIssuer}/authorize`,
     token_endpoint: `${currentIssuer}/token`,
     registration_endpoint: `${currentIssuer}/register`,
@@ -91,7 +95,7 @@ export function authorize(request, response, config) {
     createdAt: Date.now(),
   });
 
-  const callbackUri = `${issuer(request, config)}/callback`;
+  const callbackUri = `${proxyIssuer(request, config)}/callback`;
   const params = new URLSearchParams({
     response_type: "code",
     client_id: xsuaa.binding.clientid || xsuaa.binding.client_id,
@@ -124,7 +128,7 @@ export function callback(request, response, config) {
   if (!code) throw oauthError(400, "AUTHORIZATION_CODE_MISSING", "XSUAA callback did not include an authorization code.");
   transaction.xsuaaCode = code;
   transaction.codeIssuedAt = Date.now();
-  const params = new URLSearchParams({ code: transactionId, state: transaction.originalState, iss: issuer(request, config) });
+  const params = new URLSearchParams({ code: transactionId, state: transaction.originalState, iss: advertisedIssuer(config) });
   redirect(response, `${transaction.originalRedirectUri}?${params.toString()}`);
 }
 
@@ -147,7 +151,7 @@ export async function token(body, request, config) {
   const tokenResponse = await exchangeWithXsuaa(xsuaa, {
     grant_type: "authorization_code",
     code: transaction.xsuaaCode,
-    redirect_uri: `${issuer(request, config)}/callback`,
+    redirect_uri: `${proxyIssuer(request, config)}/callback`,
     code_verifier: body.code_verifier,
   });
   authTransactions.delete(body.code);
@@ -172,6 +176,11 @@ function xsuaaEndpoints(config) {
     tokenUrl: tokenUrl(binding),
     jwksUrl: `${base}/token_keys`,
   };
+}
+
+function advertisedIssuer(config) {
+  const base = config.bindings.xsuaa?.credentials?.url;
+  return base ? base.replace(/\/$/, "") : "";
 }
 
 async function exchangeWithXsuaa(xsuaa, fields) {

@@ -37,6 +37,7 @@ export async function readTableRows({ destination, bindings, args, config }) {
   const headers = sapHeaders(destination, proxy);
   headers.accept = "application/xml, application/vnd.sap.adt.datapreview.table.v1+xml, text/plain, */*";
   headers["content-type"] = "text/plain; charset=utf-8";
+  Object.assign(headers, await csrfHeaders({ destination, proxy, timeoutMs: config.outboundTimeoutMs }));
   const response = await requestText(
     `${destination.url.replace(/\/$/, "")}/sap/bc/adt/datapreview/freestyle?rowNumber=${encodeURIComponent(rowNumber)}`,
     {
@@ -104,6 +105,27 @@ function decodeXml(value) {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
+}
+
+async function csrfHeaders({ destination, proxy, timeoutMs }) {
+  const headers = sapHeaders(destination, proxy);
+  headers["x-csrf-token"] = "Fetch";
+  const response = await requestText(`${destination.url.replace(/\/$/, "")}/sap/bc/adt/discovery`, {
+    headers,
+    proxy,
+    timeoutMs,
+  });
+  if (response.status >= 400) throw classifyTableReadError(response.status, response.body);
+  const token = response.headers["x-csrf-token"];
+  const cookies = response.headers["set-cookie"];
+  const cookie = Array.isArray(cookies)
+    ? cookies.map((item) => item.split(";")[0]).join("; ")
+    : "";
+  if (!token) throw new Error("SAP ADT did not return a CSRF token for table read");
+  return {
+    "x-csrf-token": token,
+    ...(cookie ? { cookie } : {}),
+  };
 }
 
 function classifyTableReadError(status, body) {
