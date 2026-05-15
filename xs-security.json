@@ -1,5 +1,5 @@
 {
-  "xsappname": "sap-ai-agent-sap-agent",
+  "xsappname": "sap-business-query-agent",
   "tenant-mode": "dedicated",
   "description": "SAP Business Query Agent authorization",
   "scopes": [

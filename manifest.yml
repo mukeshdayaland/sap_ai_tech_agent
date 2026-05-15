@@ -11,7 +11,7 @@ applications:
     env:
       NODE_ENV: production
       BTP_RUNTIME_MODE: cf
-      PUBLIC_BASE_URL: https://sap-agent.cfapps.sa30.hana.ondemand.com
+      PUBLIC_BASE_URL: https://sap-business-query-agent-mdayalan.cfapps.sa30.hana.ondemand.com
       MCP_ENDPOINT: /mcp
       MCP_AUTH_MODE: oauth
       OAUTH_ISSUER_PATH: /oauth
@@ -30,3 +30,5 @@ applications:
       - sap-agent-xsuaa
       - sap-agent-destination
       - sap-agent-connectivity
+    routes:
+      - route: sap-business-query-agent-mdayalan.cfapps.sa30.hana.ondemand.com
